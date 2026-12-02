@@ -1,0 +1,657 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADEWISE PRO | Trading Journal</title>
+<style>
+:root{
+ --bg:#0a1020;--panel:#111b30;--panel2:#16233b;
+ --line:#273650;--text:#eaf0fa;--muted:#91a2bd;
+ --green:#20c997;--red:#ff657a;--blue:#6d9eff;
+ --gold:#f5c76b;--radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#0d1729;border-right:1px solid var(--line);
+ padding:23px 14px;flex-shrink:0}
+.brand{font-size:21px;font-weight:900;letter-spacing:1px;
+ color:var(--green);padding:8px 10px}
+.brand small{display:block;font-size:10px;color:var(--muted);
+ letter-spacing:3px;margin-top:5px}
+.nav{margin-top:35px;display:grid;gap:7px}
+.nav button{background:transparent;color:var(--muted);border:0;
+ text-align:left;padding:13px;border-radius:9px;font-size:13px}
+.nav button.active,.nav button:hover{background:var(--panel2);color:white}
+.sidebar-note{margin-top:35px;border:1px solid var(--line);
+ border-radius:12px;padding:13px;color:var(--muted);font-size:11px;line-height:1.7}
+.main{flex:1;min-width:0;padding:25px;max-width:1600px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+ gap:15px;flex-wrap:wrap;margin-bottom:25px}
+h1{font-size:23px;margin:0}
+.subtitle{font-size:12px;color:var(--muted);margin-top:6px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);
+ color:white;padding:10px 14px;border-radius:9px;font-size:12px}
+.btn.primary{background:var(--green);color:#06231c;border:0;font-weight:800}
+.btn.danger{color:var(--red)}
+.btn:hover{filter:brightness(1.15)}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);
+ border-radius:var(--radius);padding:17px;min-width:0}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:25px;font-weight:800;margin:12px 0 6px;
+ overflow-wrap:anywhere}
+.stat-foot{font-size:11px;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.blue{color:var(--blue)}
+.section-title{font-size:15px;font-weight:750;margin:24px 0 13px}
+.two{grid-template-columns:1.5fr 1fr}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chart-wrap{height:260px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.field{display:grid;gap:6px;min-width:0}
+.field label{font-size:11px;color:var(--muted)}
+input,select,textarea{background:#0c172a;color:white;
+ border:1px solid var(--line);border-radius:8px;padding:11px;
+ width:100%;min-width:0;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:85px}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.form-grid .wide{grid-column:span 3}
+.form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:17px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:600;padding:13px;
+ border-bottom:1px solid var(--line)}
+td{padding:13px;border-bottom:1px solid #202d42}
+tr:hover td{background:#17243a}
+.pill{padding:5px 8px;border-radius:20px;font-size:10px;
+ background:#24344e}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal{position:fixed;inset:0;background:#000b;display:none;
+ align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal.show{display:flex}
+.modal-box{width:min(850px,100%);max-height:92vh;overflow:auto;
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:17px;padding:22px}
+.modal-head{display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:20px}
+.close{background:transparent;color:white;border:0;font-size:24px}
+.metric-row{display:flex;justify-content:space-between;padding:11px 0;
+ border-bottom:1px solid var(--line);font-size:12px}
+.progress{height:7px;background:#26364f;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--green)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tabs button{padding:9px 12px;border:1px solid var(--line);
+ background:var(--panel);color:var(--muted);border-radius:8px;font-size:11px}
+.tabs button.active{background:var(--blue);color:#071327}
+.notice{border:1px solid var(--line);padding:13px;border-radius:10px;
+ font-size:12px;color:var(--muted);line-height:1.7}
+.good{border-left:3px solid var(--green)}
+.warning{border-left:3px solid var(--gold)}
+.danger-text{color:var(--red)}
+.small{font-size:11px;color:var(--muted)}
+.mobile-menu{display:none}
+@media(max-width:900px){
+ .sidebar{width:190px}.stats{grid-template-columns:repeat(2,1fr)}
+ .two{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .app{display:block}
+ .sidebar{width:100%;padding:10px;border-right:0;
+ border-bottom:1px solid var(--line)}
+ .brand{font-size:18px}
+ .nav{display:flex;overflow-x:auto;margin:12px 0 0;gap:5px}
+ .nav button{white-space:nowrap;padding:10px}
+ .sidebar-note{display:none}
+ .main{padding:15px}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid .wide{grid-column:span 2}
+ .stats{gap:8px}
+ .card{padding:13px}
+ .stat-value{font-size:20px}
+ .three{grid-template-columns:1fr}
+ h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">TRADEWISE PRO<small>TRADING PERFORMANCE LAB</small></div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="journal">▤ Trade Journal</button>
+  <button data-page="analytics">◫ Analytics</button>
+  <button data-page="calculator">⌗ Risk Calculator</button>
+  <button data-page="psychology">◉ Psychology</button>
+  <button data-page="knowledge">◆ Trading Resources</button>
+  <button data-page="settings">⚙ Settings & Data</button>
+ </nav>
+ <div class="sidebar-note">
+  <b>TRADER'S RULE</b><br>
+  Protect your capital first.<br>
+  Record every trade.<br>
+  Review every mistake.<br>
+  Consistency before profit.
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div>
+  <h1 id="pageTitle">Trading Dashboard</h1>
+  <div class="subtitle" id="today"></div>
+ </div>
+ <div class="top-actions">
+  <button class="btn" onclick="exportData()">↓ Backup</button>
+  <button class="btn primary" onclick="openTrade()">+ Record Trade</button>
+ </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+ <div class="toolbar">
+  <select id="dashPeriod" onchange="renderDashboard()">
+   <option value="all">All time</option>
+   <option value="day">Today</option>
+   <option value="week">This week</option>
+   <option value="month">This month</option>
+   <option value="year">This year</option>
+  </select>
+  <select id="dashMarket" onchange="renderDashboard()">
+   <option value="all">All markets</option>
+   <option value="Crypto">Crypto</option>
+   <option value="Forex">Forex</option>
+   <option value="Commodities">Commodities</option>
+   <option value="Indices">Indices</option>
+   <option value="Stocks">Stocks</option>
+  </select>
+ </div>
+ <div class="grid stats" id="dashboardStats"></div>
+ <div class="section-title">Performance overview</div>
+ <div class="grid two">
+  <div class="card">
+   <div class="stat-label">Cumulative realized P&L</div>
+   <div class="chart-wrap"><canvas id="equityChart"></canvas></div>
+  </div>
+  <div class="card">
+   <div class="stat-label">Trade outcomes</div>
+   <div class="chart-wrap"><canvas id="outcomeChart"></canvas></div>
+   <div id="outcomeLegend" class="small"></div>
+  </div>
+ </div>
+ <div class="section-title">Recent trades</div>
+ <div class="card table-wrap"><table>
+  <thead><tr><th>Date</th><th>Instrument</th><th>Direction</th>
+  <th>P&L</th><th>R multiple</th><th>Result</th></tr></thead>
+  <tbody id="recentTrades"></tbody>
+ </table></div>
+ <div class="section-title">Performance reminders</div>
+ <div class="grid three" id="insights"></div>
+</section>
+
+<!-- JOURNAL -->
+<section class="page" id="journal">
+ <div class="toolbar">
+  <input id="searchTrades" placeholder="Search instrument or setup..." oninput="renderJournal()" style="flex:1">
+  <select id="filterDirection" onchange="renderJournal()">
+   <option value="">All directions</option><option>BUY</option><option>SELL</option>
+  </select>
+  <select id="filterResult" onchange="renderJournal()">
+   <option value="">All results</option><option value="win">Wins</option>
+   <option value="loss">Losses</option><option value="breakeven">Breakeven</option>
+  </select>
+  <button class="btn primary" onclick="openTrade()">+ New trade</button>
+ </div>
+ <div class="card table-wrap">
+  <table><thead><tr>
+   <th>Date</th><th>Market</th><th>Instrument</th><th>Side</th>
+   <th>Entry</th><th>Exit</th><th>Volume</th><th>Net P&L</th>
+   <th>R multiple</th><th>Actions</th>
+  </tr></thead><tbody id="journalRows"></tbody></table>
+  <div id="journalEmpty" class="empty" style="display:none">No trades recorded yet. Start your journal!</div>
+ </div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="page" id="analytics">
+ <div class="toolbar">
+  <select id="analyticsPeriod" onchange="renderAnalytics()">
+   <option value="day">Daily report</option>
+   <option value="month" selected>Monthly report</option>
+   <option value="year">Annual report</option>
+  </select>
+  <select id="analyticsYear" onchange="renderAnalytics()"></select>
+  <button class="btn" onclick="printReport()">Print report</button>
+ </div>
+ <div class="grid stats" id="analyticsStats"></div>
+ <div class="section-title">Period-by-period performance</div>
+ <div class="card table-wrap">
+  <table><thead><tr><th>Period</th><th>Trades</th><th>Wins</th>
+  <th>Losses</th><th>Win rate</th><th>Net P&L</th><th>Profit factor</th></tr></thead>
+  <tbody id="periodRows"></tbody></table>
+ </div>
+ <div class="section-title">Trading performance breakdown</div>
+ <div class="grid two">
+  <div class="card"><h3 style="font-size:14px">By instrument</h3><div id="instrumentStats"></div></div>
+  <div class="card"><h3 style="font-size:14px">By setup</h3><div id="setupStats"></div></div>
+ </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="page" id="calculator">
+ <div class="section-title">Position size and risk calculator</div>
+ <div class="grid two">
+  <div class="card">
+   <div class="form-grid">
+    <div class="field wide"><label>Account balance</label><input id="calcBalance" type="number" value="1000" min="0"></div>
+    <div class="field"><label>Risk percentage (%)</label><input id="calcRisk" type="number" value="1" min="0" max="100" step=".1"></div>
+    <div class="field"><label>Entry price</label><input id="calcEntry" type="number" value="90000" step="any"></div>
+    <div class="field"><label>Stop loss price</label><input id="calcStop" type="number" value="89500" step="any"></div>
+    <div class="field"><label>Take profit price</label><input id="calcTarget" type="number" value="91000" step="any"></div>
+    <div class="field"><label>Contract/point value per unit</label><input id="calcMultiplier" type="number" value="1" step="any" min=".00000001"></div>
+   </div>
+   <p class="small">Multiplier means the monetary value of one price-unit move for one unit of position size. Check your broker's contract specifications.</p>
+   <button class="btn primary" style="width:100%;margin-top:12px" onclick="calculateRisk()">Calculate position</button>
+  </div>
+  <div class="card">
+   <div class="stat-label">Calculation results</div>
+   <div id="calcResults" class="notice" style="margin-top:15px">Enter your trade parameters and calculate.</div>
+  </div>
+ </div>
+ <div class="section-title">Risk management principles</div>
+ <div class="grid three">
+  <div class="card"><b>1% rule</b><p class="small">Risking 1% of a $1,000 account means a maximum planned loss of $10 per trade.</p></div>
+  <div class="card"><b>Risk/reward</b><p class="small">A 1:2 setup targets $2 for every $1 of planned risk before costs.</p></div>
+  <div class="card"><b>Daily limit</b><p class="small">Set a personal daily loss limit and stop trading when it is reached.</p></div>
+ </div>
+</section>
+
+<!-- PSYCHOLOGY -->
+<section class="page" id="psychology">
+ <div class="section-title">Trading psychology and discipline</div>
+ <div class="grid two">
+  <div class="card">
+   <h3 style="font-size:15px">Record a trading reflection</h3>
+   <form id="reflectionForm">
+    <div class="field"><label>Date</label><input id="reflectionDate" type="date" required></div>
+    <div class="field"><label>Emotional state</label>
+     <select id="emotion"><option>Calm</option><option>Confident</option>
+     <option>Fearful</option><option>Greedy</option><option>Frustrated</option>
+     <option>Overconfident</option><option>Impatient</option></select>
+    </div>
+    <div class="field"><label>Did you follow your trading plan?</label>
+     <select id="followed"><option value="yes">Yes</option><option value="no">No</option><option value="partial">Partially</option></select>
+    </div>
+    <div class="field"><label>What went well?</label><textarea id="wentWell"></textarea></div>
+    <div class="field"><label>Mistakes and lessons</label><textarea id="lessons"></textarea></div>
+    <button class="btn primary" style="margin-top:12px">Save reflection</button>
+   </form>
+  </div>
+  <div class="card">
+   <h3 style="font-size:15px">Discipline scorecard</h3>
+   <div id="disciplineStats"></div>
+   <div class="notice warning" style="margin-top:17px">
+    A profitable trade is not necessarily a good trade. A disciplined loss can be a good trade if you followed your tested plan.
+   </div>
+  </div>
+ </div>
+ <div class="section-title">Reflection history</div>
+ <div class="card" id="reflectionHistory"></div>
+</section>
+
+<!-- KNOWLEDGE -->
+<section class="page" id="knowledge">
+ <div class="section-title">Trading information centre</div>
+ <div class="grid two">
+  <div class="card">
+   <h3>Bitcoin and crypto research</h3>
+   <div class="metric-row"><span>Bitcoin market data</span><a href="https://www.coingecko.com/en/coins/bitcoin" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>Bitcoin ETF flows</span><a href="https://farside.co.uk/btc/" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>Crypto derivatives</span><a href="https://www.coinglass.com/" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>Blockchain data</span><a href="https://www.blockchain.com/explorer" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>Bitcoin official website</span><a href="https://bitcoin.org/" target="_blank">Open ↗</a></div>
+  </div>
+  <div class="card">
+   <h3>Forex and economic research</h3>
+   <div class="metric-row"><span>Economic calendar</span><a href="https://www.forexfactory.com/calendar" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>US Federal Reserve</span><a href="https://www.federalreserve.gov/" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>US economic data</span><a href="https://www.bls.gov/" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>TradingView charts</span><a href="https://www.tradingview.com/" target="_blank">Open ↗</a></div>
+   <div class="metric-row"><span>Forex market information</span><a href="https://www.investing.com/economic-calendar/" target="_blank">Open ↗</a></div>
+  </div>
+ </div>
+ <div class="section-title">Essential trading concepts</div>
+ <div class="grid three">
+  <div class="card"><b>Market structure</b><p class="small">Higher highs and higher lows often describe an uptrend. Lower highs and lower lows often describe a downtrend.</p></div>
+  <div class="card"><b>Liquidity</b><p class="small">Study areas around previous highs, lows and clusters of stop orders. A liquidity sweep is not automatically a reversal.</p></div>
+  <div class="card"><b>Order flow</b><p class="small">Understand market orders, limit orders, bid/ask spread, order book depth and aggressive buying or selling.</p></div>
+  <div class="card"><b>RSI</b><p class="small">A momentum indicator. Read it alongside trend and price action rather than treating 70 and 30 as automatic signals.</p></div>
+  <div class="card"><b>Moving averages</b><p class="small">EMA 20 and EMA 50 can help identify short-term trend and momentum.</p></div>
+  <div class="card"><b>ETF flows</b><p class="small">Spot ETF inflows and outflows help track institutional demand, but do not guarantee price direction.</p></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <div class="section-title">Account and journal settings</div>
+ <div class="grid two">
+  <div class="card">
+   <h3>Trading account</h3>
+   <div class="field"><label>Account name</label><input id="accountName" placeholder="My trading account"></div>
+   <div class="field" style="margin-top:12px"><label>Starting capital</label><input id="startingCapital" type="number" min="0" step="any"></div>
+   <div class="field" style="margin-top:12px"><label>Account currency</label>
+    <select id="currency"><option>USD</option><option>KES</option><option>EUR</option><option>GBP</option></select>
+   </div>
+   <button class="btn primary" style="margin-top:13px" onclick="saveSettings()">Save settings</button>
+  </div>
+  <div class="card">
+   <h3>Data management</h3>
+   <p class="small">Your journal is saved in this browser. Download backups regularly.</p>
+   <button class="btn" style="width:100%;margin:6px 0" onclick="exportData()">Export full JSON backup</button>
+   <button class="btn" style="width:100%;margin:6px 0" onclick="exportCSV()">Export trades CSV</button>
+   <label class="btn" style="display:block;text-align:center;margin:6px 0">
+    Import JSON backup <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+   </label>
+   <button class="btn danger" style="width:100%;margin-top:10px" onclick="clearAll()">Delete all journal data</button>
+  </div>
+ </div>
+ <div class="section-title">Application information</div>
+ <div class="notice good">TRADEWISE PRO works locally in your browser. It does not connect to a broker, execute trades or fetch guaranteed live market signals. Backups are your responsibility.</div>
+</section>
+</main>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="modal" id="tradeModal">
+<div class="modal-box">
+ <div class="modal-head"><div><b id="modalTitle">Record a trade</b><div class="small">Enter actual execution details.</div></div><button class="close" onclick="closeTrade()">×</button></div>
+ <form id="tradeForm">
+ <input type="hidden" id="tradeId">
+ <div class="form-grid">
+  <div class="field"><label>Trade date</label><input id="tDate" type="date" required></div>
+  <div class="field"><label>Market</label><select id="tMarket"><option>Crypto</option><option>Forex</option><option>Commodities</option><option>Indices</option><option>Stocks</option></select></div>
+  <div class="field"><label>Instrument / Symbol</label><input id="tSymbol" placeholder="BTCUSD, EURUSD, XAUUSD" required></div>
+  <div class="field"><label>Direction</label><select id="tSide"><option>BUY</option><option>SELL</option></select></div>
+  <div class="field"><label>Entry price</label><input id="tEntry" type="number" step="any" min="0" required></div>
+  <div class="field"><label>Exit price</label><input id="tExit" type="number" step="any" min="0" required></div>
+  <div class="field"><label>Position size / quantity</label><input id="tQty" type="number" step="any" min="0.00000001" required></div>
+  <div class="field"><label>Contract multiplier</label><input id="tMultiplier" type="number" value="1" step="any" min="0.00000001" required></div>
+  <div class="field"><label>Fees (account currency)</label><input id="tFees" type="number" value="0" step="any" min="0"></div>
+  <div class="field"><label>Stop loss</label><input id="tStop" type="number" step="any"></div>
+  <div class="field"><label>Take profit</label><input id="tTarget" type="number" step="any"></div>
+  <div class="field"><label>Timeframe</label><select id="tTimeframe"><option>1m</option><option>5m</option><option>15m</option><option>30m</option><option>1H</option><option>4H</option><option>1D</option><option>1W</option></select></div>
+  <div class="field"><label>Strategy / setup</label><input id="tSetup" placeholder="Breakout, pullback, SMC..."></div>
+  <div class="field"><label>Session</label><select id="tSession"><option>London</option><option>New York</option><option>Asian</option><option>Overlap</option><option>Other</option></select></div>
+  <div class="field"><label>Emotional state</label><select id="tEmotion"><option>Calm</option><option>Confident</option><option>Fearful</option><option>Greedy</option><option>Frustrated</option><option>Impatient</option></select></div>
+  <div class="field wide"><label>Trade rationale / market conditions</label><textarea id="tReason" placeholder="Why did you enter? Trend, liquidity, news, volume, confirmation..."></textarea></div>
+  <div class="field wide"><label>What did you learn? Mistakes and observations</label><textarea id="tNotes"></textarea></div>
+  <div class="field wide"><label>Chart screenshot URL (optional)</label><input id="tImage" type="url" placeholder="https://..."></div>
+ </div>
+ <div class="notice" id="tradePreview" style="margin-top:14px">Estimated P&L will appear here as you enter prices and quantity.</div>
+ <div class="form-actions"><button type="button" class="btn" onclick="closeTrade()">Cancel</button><button class="btn primary">Save trade</button></div>
+ </form>
+</div>
+</div>
+
+<script>
+const KEY='tradewise_pro_v1';
+const defaults={trades:[],reflections:[],settings:{name:'My trading account',capital:1000,currency:'USD'}};
+let db=load();
+function load(){
+ try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}'),
+ settings:{...defaults.settings,...(JSON.parse(localStorage.getItem(KEY)||'{}').settings||{})}}}
+ catch(e){return structuredClone(defaults)}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}
+ catch(e){alert('Storage is full. Export your backup and remove some data.')}
+}
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value)||0;
+const currency=()=>db.settings.currency||'USD';
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:currency(),maximumFractionDigits:2}).format(n||0);
+const pct=n=>(Number(n)||0).toFixed(2)+'%';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pnl=t=>((t.side==='BUY'?1:-1)*(t.exit-t.entry)*t.qty*t.multiplier)-t.fees;
+const riskAmount=t=>Math.abs(t.entry-t.stop)*t.qty*t.multiplier;
+const R=t=>riskAmount(t)>0?pnl(t)/riskAmount(t):null;
+const wins=a=>a.filter(t=>pnl(t)>0);
+const losses=a=>a.filter(t=>pnl(t)<0);
+const sum=(a,fn)=>a.reduce((s,x)=>s+fn(x),0);
+function stats(a){
+ const w=wins(a),l=losses(a),profit=sum(w,pnl),loss=Math.abs(sum(l,pnl)),net=sum(a,pnl);
+ return {count:a.length,w:w.length,l:l.length,be:a.length-w.length-l.length,
+ net,profit,loss,rate:a.length?w.length/a.length*100:0,
+ pf:loss?profit/loss:profit?Infinity:0,
+ avg:a.length?net/a.length:0,
+ avgR:a.filter(t=>R(t)!==null).length?sum(a.filter(t=>R(t)!==null),R)/a.filter(t=>R(t)!==null).length:0};
+}
+function filtered(){
+ let a=[...db.trades],p=$('dashPeriod')?.value||'all',m=$('dashMarket')?.value||'all';
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(p==='day')a=a.filter(t=>t.date===localDate(now));
+ if(p==='week'){let d=new Date(start);d.setDate(d.getDate()-((d.getDay()+6)%7));a=a.filter(t=>t.date>=localDate(d))}
+ if(p==='month')a=a.filter(t=>t.date.slice(0,7)===localDate(now).slice(0,7));
+ if(p==='year')a=a.filter(t=>t.date.slice(0,4)===String(now.getFullYear()));
+ if(m!=='all')a=a.filter(t=>t.market===m);
+ return a.sort((x,y)=>x.date.localeCompare(y.date));
+}
+function localDate(d=new Date()){
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function statCard(label,value,foot='',color=''){
+ return `<div class="card"><div class="stat-label">${label}</div><div class="stat-value ${color}">${value}</div><div class="stat-foot">${foot}</div></div>`;
+}
+function renderDashboard(){
+ const a=filtered(),s=stats(a),capital=Number(db.settings.capital)||0;
+ const equity=capital+s.net;
+ const avgWin=wins(a).length?sum(wins(a),pnl)/wins(a).length:0;
+ const avgLoss=losses(a).length?sum(losses(a),pnl)/losses(a).length:0;
+ $('dashboardStats').innerHTML=[
+ statCard('NET PROFIT / LOSS',money(s.net),'After recorded fees',s.net>=0?'green':'red'),
+ statCard('WIN RATE',pct(s.rate),`${s.w} wins / ${s.count} trades`,s.rate>=50?'green':'gold'),
+ statCard('ACCOUNT EQUITY',money(equity),'Starting capital + recorded P&L'),
+ statCard('PROFIT FACTOR',s.pf===Infinity?'∞':s.pf.toFixed(2),'Gross profit ÷ gross loss',s.pf>=1?'green':'red'),
+ statCard('TOTAL TRADES',s.count,'Recorded closed trades'),
+ statCard('AVERAGE TRADE',money(s.avg),'Net P&L per trade',s.avg>=0?'green':'red'),
+ statCard('AVERAGE WIN',money(avgWin),'Average profitable trade','green'),
+ statCard('AVERAGE LOSS',money(avgLoss),'Average losing trade','red')
+ ].join('');
+ drawEquity(a,capital);drawOutcomes(s);
+ $('recentTrades').innerHTML=a.slice().reverse().slice(0,7).map(t=>`
+ <tr><td>${esc(t.date)}</td><td>${esc(t.symbol)}</td>
+ <td>${t.side}</td><td class="${pnl(t)>=0?'green':'red'}">${money(pnl(t))}</td>
+ <td>${R(t)===null?'—':R(t).toFixed(2)+'R'}</td>
+ <td>${pnl(t)>0?'WIN':pnl(t)<0?'LOSS':'BREAKEVEN'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No trades yet</td></tr>';
+ const insights=[
+ ['Win rate',s.rate>=50?'Your win rate is at least 50%.':'Review entries and setup quality.'],
+ ['Profit factor',s.pf>=1?'Gross profits exceed gross losses.':'Your gross losses exceed gross profits.'],
+ ['Risk management',s.count?'Review whether every trade followed your planned risk.':'Record trades to unlock performance insights.']
+ ];
+ $('insights').innerHTML=insights.map(x=>`<div class="card"><b>${x[0]}</b><p class="small">${x[1]}</p></div>`).join('');
+}
+function drawEquity(a,capital){
+ const c=$('equityChart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const values=[capital],sorted=[...a].sort((x,y)=>x.date.localeCompare(y.date));
+ sorted.forEach(t=>values.push(values.at(-1)+pnl(t)));
+ if(values.length===1)values.push(capital);
+ const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
+ ctx.strokeStyle='#293c58';ctx.lineWidth=1;
+ for(let i=0;i<4;i++){let y=15+i*(h-40)/3;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-10,y);ctx.stroke()}
+ ctx.strokeStyle='#20c997';ctx.lineWidth=2.5;ctx.beginPath();
+ values.forEach((v,i)=>{let x=35+i*(w-50)/(values.length-1),y=h-20-(v-min)/range*(h-45);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.stroke();
+ ctx.fillStyle='#91a2bd';ctx.font='10px Arial';
+ ctx.fillText(money(max),3,12);ctx.fillText(money(min),3,h-5);
+}
+function drawOutcomes(s){
+ const c=$('outcomeChart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;ctx.scale(d,d);ctx.clearRect(0,0,w,h);
+ let data=[s.w,s.l,s.be],colors=['#20c997','#ff657a','#6d9eff'];
+ let total=data.reduce((x,y)=>x+y,0)||1,start=-Math.PI/2;
+ data.forEach((v,i)=>{let end=start+v/total*Math.PI*2;ctx.beginPath();ctx.moveTo(w/2,h/2);ctx.arc(w/2,h/2,Math.min(w,h)*.36,start,end);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();start=end});
+ ctx.fillStyle='#eaf0fa';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(s.count,w/2,h/2+6);
+ $('outcomeLegend').innerHTML=`<span class="green">● Wins ${s.w}</span> &nbsp; <span class="red">● Losses ${s.l}</span> &nbsp; <span class="blue">● BE ${s.be}</span>`;
+}
+function renderJournal(){
+ let a=[...db.trades].sort((x,y)=>y.date.localeCompare(x.date));
+ let q=$('searchTrades').value.toLowerCase(),side=$('filterDirection').value,res=$('filterResult').value;
+ a=a.filter(t=>(`${t.symbol} ${t.setup} ${t.reason}`.toLowerCase().includes(q))&&(!side||t.side===side)&&(!res||(res==='win'?pnl(t)>0:res==='loss'?pnl(t)<0:pnl(t)===0)));
+ $('journalRows').innerHTML=a.map(t=>`<tr>
+ <td>${esc(t.date)}</td><td>${esc(t.market)}</td><td>${esc(t.symbol)}</td>
+ <td><span class="pill">${t.side}</span></td><td>${t.entry}</td><td>${t.exit}</td>
+ <td>${t.qty}</td><td class="${pnl(t)>=0?'green':'red'}">${money(pnl(t))}</td>
+ <td>${R(t)===null?'—':R(t).toFixed(2)+'R'}</td>
+ <td><button class="btn" onclick="editTrade('${t.id}')">Edit</button>
+ <button class="btn danger" onclick="deleteTrade('${t.id}')">Delete</button></td>
+ </tr>`).join('');
+ $('journalEmpty').style.display=a.length?'none':'block';
+}
+function renderAnalytics(){
+ const period=$('analyticsPeriod').value,year=Number($('analyticsYear').value)||new Date().getFullYear();
+ let a=db.trades.filter(t=>Number(t.date.slice(0,4))===year);
+ const groups={};
+ a.forEach(t=>{let k=period==='day'?t.date:period==='month'?t.date.slice(0,7):t.date.slice(0,4);(groups[k]??=[]).push(t)});
+ const keys=Object.keys(groups).sort();
+ const rows=keys.map(k=>({k,s:stats(groups[k])}));
+ const s=stats(a);
+ $('analyticsStats').innerHTML=[
+ statCard('YEAR NET P&L',money(s.net),'Selected calendar year',s.net>=0?'green':'red'),
+ statCard('YEAR WIN RATE',pct(s.rate),'Winning trades',s.rate>=50?'green':'gold'),
+ statCard('YEAR TRADES',s.count,'All recorded trades'),
+ statCard('YEAR PROFIT FACTOR',s.pf===Infinity?'∞':s.pf.toFixed(2),'Gross profit / loss')
+ ].join('');
+ $('periodRows').innerHTML=rows.map(x=>`<tr><td>${esc(x.k)}</td><td>${x.s.count}</td><td class="green">${x.s.w}</td><td class="red">${x.s.l}</td><td>${pct(x.s.rate)}</td><td class="${x.s.net>=0?'green':'red'}">${money(x.s.net)}</td><td>${x.s.pf===Infinity?'∞':x.s.pf.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No trades in this period</td></tr>';
+ const breakdown=(key)=>{let m={};a.forEach(t=>{let k=t[key]||'Unspecified';(m[k]??=[]).push(t)});return Object.entries(m).sort((x,y)=>stats(y[1]).net-stats(x[1]).net).map(([k,v])=>`<div class="metric-row"><span>${esc(k)} (${v.length})</span><b class="${stats(v).net>=0?'green':'red'}">${money(stats(v).net)}</b></div>`).join('')||'<p class="small">No data yet</p>'};
+ $('instrumentStats').innerHTML=breakdown('symbol');
+ $('setupStats').innerHTML=breakdown('setup');
+}
+function openTrade(id){
+ $('tradeForm').reset();$('tradeId').value='';
+ $('modalTitle').textContent=id?'Edit trade':'Record a trade';
+ $('tDate').value=localDate();$('tMultiplier').value=1;$('tFees').value=0;
+ if(id){
+  let t=db.trades.find(x=>x.id===id);if(!t)return;
+  $('tradeId').value=id;
+  const map={date:'tDate',market:'tMarket',symbol:'tSymbol',side:'tSide',entry:'tEntry',exit:'tExit',qty:'tQty',multiplier:'tMultiplier',fees:'tFees',stop:'tStop',target:'tTarget',timeframe:'tTimeframe',setup:'tSetup',session:'tSession',emotion:'tEmotion',reason:'tReason',notes:'tNotes',image:'tImage'};
+  Object.entries(map).forEach(([k,v])=>$(v).value=t[k]??'');
+ }
+ $('tradeModal').classList.add('show');preview();
+}
+function editTrade(id){openTrade(id)}
+function closeTrade(){$('tradeModal').classList.remove('show')}
+function preview(){
+ const entry=num('tEntry'),exit=num('tExit'),qty=num('tQty'),mult=num('tMultiplier'),fees=num('tFees'),stop=num('tStop'),side=$('tSide').value;
+ const p=((side==='BUY'?1:-1)*(exit-entry)*qty*mult)-fees;
+ const r=Math.abs(entry-stop)*qty*mult;
+ $('tradePreview').innerHTML=`Estimated net P&L: <b class="${p>=0?'green':'red'}">${money(p)}</b> &nbsp; | &nbsp; Planned R: <b>${r?p/r*0+((p/r).toFixed(2)+'R'):'Not available'}</b>`;
+}
+['tEntry','tExit','tQty','tMultiplier','tFees','tStop','tSide'].forEach(id=>$(id).addEventListener('input',preview));
+$('tradeForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ let t={id:$('tradeId').value||uid()};
+ const map={date:'tDate',market:'tMarket',symbol:'tSymbol',side:'tSide',entry:'tEntry',exit:'tExit',qty:'tQty',multiplier:'tMultiplier',fees:'tFees',stop:'tStop',target:'tTarget',timeframe:'tTimeframe',setup:'tSetup',session:'tSession',emotion:'tEmotion',reason:'tReason',notes:'tNotes',image:'tImage'};
+ Object.entries(map).forEach(([k,v])=>t[k]=['entry','exit','qty','multiplier','fees','stop','target'].includes(k)?Number($(v).value)||0:$(v).value);
+ if(!t.date||!t.symbol||t.entry<=0||t.exit<=0||t.qty<=0||t.multiplier<=0){alert('Please enter a valid date, symbol, prices, quantity and multiplier.');return}
+ const i=db.trades.findIndex(x=>x.id===t.id);i>=0?db.trades[i]=t:db.trades.push(t);
+ save();closeTrade();refresh();
+});
+function deleteTrade(id){
+ if(!confirm('Delete this trade permanently?'))return;
+ db.trades=db.trades.filter(t=>t.id!==id);save();refresh();
+}
+function calculateRisk(){
+ const b=num('calcBalance'),risk=num('calcRisk')/100,e=num('calcEntry'),s=num('calcStop'),target=num('calcTarget'),m=num('calcMultiplier');
+ if(b<=0||risk<=0||risk>1||e<=0||s<=0||m<=0||e===s){$('calcResults').textContent='Enter valid values. Risk must be above 0% and no more than 100%.';return}
+ const cash=b*risk,dist=Math.abs(e-s),size=cash/(dist*m),reward=Math.abs(target-e)*size*m,rr=target>0?reward/cash:0;
+ $('calcResults').innerHTML=`<div class="metric-row"><span>Maximum planned risk</span><b class="red">${money(cash)}</b></div>
+ <div class="metric-row"><span>Stop distance</span><b>${dist}</b></div>
+ <div class="metric-row"><span>Position size</span><b class="green">${size.toFixed(6)}</b></div>
+ <div class="metric-row"><span>Potential gross reward</span><b class="green">${money(reward)}</b></div>
+ <div class="metric-row"><span>Risk/reward ratio</span><b>${rr.toFixed(2)} : 1</b></div>
+ <p class="small">Illustrative sizing only. Excludes slippage, fees, funding, contract-specific margin and liquidation constraints. Verify your broker's contract specifications.</p>`;
+}
+$('reflectionForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ db.reflections.push({id:uid(),date:$('reflectionDate').value,emotion:$('emotion').value,followed:$('followed').value,well:$('wentWell').value,lessons:$('lessons').value});
+ save();e.target.reset();$('reflectionDate').value=localDate();renderPsychology();alert('Reflection saved.');
+});
+function renderPsychology(){
+ let a=db.reflections,yes=a.filter(x=>x.followed==='yes').length,score=a.length?yes/a.length*100:0;
+ $('disciplineStats').innerHTML=`<div class="stat-value">${pct(score)}</div><p class="small">Days where you fully followed your plan (${yes}/${a.length})</p><div class="progress"><span style="width:${score}%"></span></div>`;
+ $('reflectionHistory').innerHTML=a.slice().reverse().map(x=>`<div class="metric-row"><div><b>${esc(x.date)} · ${esc(x.emotion)}</b><div class="small">Plan followed: ${esc(x.followed)}</div><div class="small">${esc(x.well)}</div><div class="small">${esc(x.lessons)}</div></div><button class="btn danger" onclick="deleteReflection('${x.id}')">Delete</button></div>`).join('')||'<div class="empty">No reflections recorded.</div>';
+}
+function deleteReflection(id){if(confirm('Delete this reflection?')){db.reflections=db.reflections.filter(x=>x.id!==id);save();renderPsychology()}}
+function exportData(){
+ download(JSON.stringify(db,null,2),'tradewise-backup-'+localDate()+'.json','application/json');
+}
+function exportCSV(){
+ const cols=['date','market','symbol','side','entry','exit','qty','multiplier','fees','stop','target','timeframe','setup','session','emotion','reason','notes','net_pnl','R_multiple'];
+ const csv=[cols.join(','),...db.trades.map(t=>cols.map(k=>{let v=k==='net_pnl'?pnl(t):k==='R_multiple'?R(t)??'':t[k]??'';return '"'+String(v).replace(/"/g,'""')+'"'}).join(','))].join('\n');
+ download('\uFEFF'+csv,'tradewise-trades-'+localDate()+'.csv','text/csv;charset=utf-8');
+}
+function download(data,name,type){
+ let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let x=JSON.parse(reader.result);
+   if(!Array.isArray(x.trades)||!Array.isArray(x.reflections)||!x.settings)throw Error();
+   if(!confirm('Replace current journal with imported backup?'))return;
+   db=x;save();refresh();alert('Backup imported successfully.');
+  }catch(err){alert('Invalid TRADEWISE PRO backup file.')}
+  e.target.value='';
+ };reader.readAsText(f);
+}
+function clearAll(){
+ if(!confirm('Permanently delete ALL trades, reflections and settings? Export a backup first if needed.'))return;
+ if(!confirm('Final confirmation: erase all journal records?'))return;
+ db=structuredClone(defaults);save();refresh();
+}
+function saveSettings(){
+ db.settings={name:$('accountName').value,capital:num('startingCapital'),currency:$('currency').value};
+ save();refresh();alert('Settings saved.');
+}
+function printReport(){window.print()}
+function refresh(){
+ $('accountName').value=db.settings.name;
+ $('startingCapital').value=db.settings.capital;
+ $('currency').value=db.settings.currency;
+ renderDashboard();renderJournal();renderAnalytics();renderPsychology();
+}
+const titles={dashboard:'Trading Dashboard',journal:'Trade Journal',analytics:'Performance Analytics',calculator:'Risk Calculator',psychology:'Trading Psychology',knowledge:'Trading Resources',settings:'Settings & Data'};
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');$(b.dataset.page).classList.add('active');
+ $('pageTitle').textContent=titles[b.dataset.page];
+ if(b.dataset.page==='analytics')renderAnalytics();
+ if(b.dataset.page==='journal')renderJournal();
+ if(b.dataset.page==='psychology')renderPsychology();
+}));
+const yearSelect=$('analyticsYear');
+for(let y=new Date().getFullYear();y>=2020;y--){let o=document.createElement('option');o.value=y;o.textContent=y;yearSelect.appendChild(o)}
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+$('reflectionDate').value=localDate();
+window.addEventListener('resize',()=>{renderDashboard()});
+refresh();
+</script>
+</body>
+</html>
